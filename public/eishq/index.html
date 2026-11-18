@@ -374,6 +374,23 @@ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(argu
 </div>
 </div></section>
 
+
+<section class="featured">
+ <div class="wrap">
+  <h2>الأكثر مبيعاً</h2>
+  <svg class="blade" viewBox="0 0 200 20"><use href="#bl"/></svg>
+  <div class="grid" id="best-grid"></div>
+ </div>
+</section>
+
+<section class="new-collections">
+ <div class="wrap">
+  <h2>كوليكشنات جديدة</h2>
+  <svg class="blade" viewBox="0 0 200 20"><use href="#bl"/></svg>
+  <div class="grid" id="collections-grid"></div>
+ </div>
+</section>
+
 <section class="shop" id="shop"><div class="wrap">
  <div class="top">
   <div><h2>مجموعتنا</h2><svg class="blade" viewBox="0 0 200 20"><use href="#bl"/></svg></div>
@@ -557,7 +574,9 @@ const P=[
 {n:"Ultra Male",b:"Jean Paul Gaultier",ar:"ألترا ميل",c:"men",p:999,o:2000,ml:125,img:"images/ultra-male.jpg"},
 {n:"Imagination",b:"Louis Vuitton",ar:"إماجينيشن",c:"uni",p:1199,o:1900,ml:100,img:"images/imagination-louis-vuitton.jpg"},
 
-{n:"Moon Collection",b:"IBRAQ",ar:"مون كوليكشن",c:"women",p:1500,o:2500,img:"images/moon-collection.jpg"},
+{n:"Moon Collection",b:"IBRAQ",ar:"مون كوليكشن",c:"women",p:1499,o:2499,img:"images/moon-collection.jpg"},
+
+{n:"Ibrahim Al Qurashi Tobacco Collection",b:"Ibrahim Al Qurashi",ar:"كوليكشن إبراهيم القرشي توباكو",c:"uni",p:1299,o:2499,ml:180,img:"images/ibrahim-tobacco-collection.jpg"},
 
 ];
 const G=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء"];
@@ -566,7 +585,7 @@ let cart={},filter="all";
 let appliedCoupon = null;
 let couponBusy = false;
 try{cart=JSON.parse(localStorage.getItem("eq_cart")||"{}")||{};Object.keys(cart).forEach(k=>{if(!P[k]||!(cart[k]>0))delete cart[k]})}catch(e){cart={}}
-$("#f").g.innerHTML+=G.map(x=>`<option>${x}</option>`).join("");
+$("#f").innerHTML+=G.map(x=>`<option>${x}</option>`).join("");
 const priceH=x=>x.p?`<b>${fmt(x.p)}</b>${x.o>x.p?`<s>${fmt(x.o)}</s>`:""}`:`<b style="font-size:1rem">السعر عند الطلب</b>`;
 const askU=x=>"https://wa.me/"+WA+"?text="+encodeURIComponent("أريد الاستفسار عن عطر "+[x.b,x.n].filter(Boolean).join(" "));
 const cardH=(x,i)=>`
@@ -574,6 +593,21 @@ const cardH=(x,i)=>`
  <div class="in"><a href="#/p/${i}"><h3>${x.n}</h3></a><div class="meta">${[x.b,x.ar].filter(Boolean).join(" · ")}</div>${x.ml?`<div class="meta">${x.ml} مل</div>`:""}
  <div class="price">${priceH(x)}</div>
  ${x.p?`<button class="btn" data-add="${i}">أضف إلى السلة</button>`:`<a class="btn ask" href="${askU(x)}" target="_blank" rel="noopener">اسأل عن السعر</a>`}</div></article>`;
+
+const bestSellers = [
+  "Moon Collection",
+  "Ultra Male",
+  "Assaf Arrogate Pink",
+  "Lattafa Fakhar Black",
+  "Khamrah"
+];
+
+const newCollections = [
+  "Moon Collection",
+  "Ibrahim Al Qurashi Tobacco Collection"
+];
+
+
 function grid(){
  $("#grid").innerHTML=P.map((x,i)=>({x,i})).filter(({x})=>filter=="all"||x.c==filter).map(({x,i})=>cardH(x,i)).join("");
 }
@@ -831,6 +865,45 @@ function route(){
   try{const el=location.hash.length>1&&document.querySelector(location.hash);el?el.scrollIntoView():scrollTo(0,0)}catch(e){}}
 }
 addEventListener("hashchange",route);
+
+
+function renderFeatured(){
+
+  const bestSellers = [
+    "Moon Collection",
+    "Ultra Male",
+    "Assaf Arrogate Pink",
+    "Lattafa Fakhar Black",
+    "Khamrah"
+  ];
+
+  const newCollections = [
+    "Moon Collection",
+    "Ibrahim Al Qurashi Tobacco Collection"
+  ];
+
+  const bestGrid = document.getElementById("best-grid");
+  const collectionsGrid = document.getElementById("collections-grid");
+
+  if (!bestGrid || !collectionsGrid) {
+    console.error("Featured sections not found");
+    return;
+  }
+
+  bestGrid.innerHTML = P
+    .map((x,i) => ({x,i}))
+    .filter(({x}) => bestSellers.includes(x.n))
+    .map(({x,i}) => cardH(x,i))
+    .join("");
+
+  collectionsGrid.innerHTML = P
+    .map((x,i) => ({x,i}))
+    .filter(({x}) => newCollections.includes(x.n))
+    .map(({x,i}) => cardH(x,i))
+    .join("");
+}
+
+renderFeatured();
 grid();draw();route();
 </script>
 
