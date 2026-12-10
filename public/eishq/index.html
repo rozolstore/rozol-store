@@ -590,9 +590,12 @@ $("#f").g.innerHTML+=G.map(x=>`<option value="${x}">${x}</option>`).join("");
 const priceH=x=>x.p?`<b>${fmt(x.p)}</b>${x.o>x.p?`<s>${fmt(x.o)}</s>`:""}`:`<b style="font-size:1rem">السعر عند الطلب</b>`;
 const askU=x=>"https://wa.me/"+WA+"?text="+encodeURIComponent("أريد الاستفسار عن عطر "+[x.b,x.n].filter(Boolean).join(" "));
 
+
 const productHref=(x,i)=>
   x.n==="Assaf Arrogate Pink Box"
     ? "/product/assaf-arrogate-pink-box"
+    : x.n==="Yara"
+    ? "/product/yara"
     : `#/p/${i}`;
 
 const cardH=(x,i)=>`
