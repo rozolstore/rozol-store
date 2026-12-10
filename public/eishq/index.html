@@ -575,7 +575,7 @@ const P=[
 {n:"Imagination",b:"Louis Vuitton",ar:"إماجينيشن",c:"uni",p:1199,o:1900,ml:100,img:"images/imagination-louis-vuitton.jpg"},
 
 {n:"Moon Collection",b:"IBRAQ",ar:"مون كوليكشن",c:"women",p:1499,o:2499,img:"images/moon-collection.jpg"},
-
+{n:"Assaf Arrogate Pink Box",b:"ASSAF",ar:"بوكس عساف أروجيت بينك",c:"women",p:1499,o:3000,ml:"200ml + 4 Mini Bottles",img:"images/assaf-arrogate-pink-box.webp"},
 {n:"Ibrahim Al Qurashi Tobacco Collection",b:"Ibrahim Al Qurashi",ar:"كوليكشن إبراهيم القرشي توباكو",c:"uni",p:1299,o:2499,ml:180,img:"images/ibrahim-tobacco-collection.jpg"},
 
 ];
@@ -589,9 +589,15 @@ try{cart=JSON.parse(localStorage.getItem("eq_cart")||"{}")||{};Object.keys(cart)
 $("#f").g.innerHTML+=G.map(x=>`<option value="${x}">${x}</option>`).join("");
 const priceH=x=>x.p?`<b>${fmt(x.p)}</b>${x.o>x.p?`<s>${fmt(x.o)}</s>`:""}`:`<b style="font-size:1rem">السعر عند الطلب</b>`;
 const askU=x=>"https://wa.me/"+WA+"?text="+encodeURIComponent("أريد الاستفسار عن عطر "+[x.b,x.n].filter(Boolean).join(" "));
+
+const productHref=(x,i)=>
+  x.n==="Assaf Arrogate Pink Box"
+    ? "/product/assaf-arrogate-pink-box"
+    : `#/p/${i}`;
+
 const cardH=(x,i)=>`
- <article class="card"><a class="lk" href="#/p/${i}" aria-label="${x.n}"><div class="pic">${x.img?`<img src="${x.img}" alt="${x.n}" loading="lazy">`:'<svg viewBox="0 0 100 150"><use href="#bt"/></svg>'}</div></a>
- <div class="in"><a href="#/p/${i}"><h3>${x.n}</h3></a><div class="meta">${[x.b,x.ar].filter(Boolean).join(" · ")}</div>${x.ml?`<div class="meta">${x.ml} مل</div>`:""}
+ <article class="card"><a class="lk" href="${productHref(x,i)}" aria-label="${x.n}"><div class="pic">${x.img?`<img src="${x.img}" alt="${x.n}" loading="lazy">`:'<svg viewBox="0 0 100 150"><use href="#bt"/></svg>'}</div></a>
+ <div class="in"><a href="${productHref(x,i)}"><h3>${x.n}</h3></a><div class="meta">${[x.b,x.ar].filter(Boolean).join(" · ")}</div>${x.ml?`<div class="meta">${x.ml} مل</div>`:""}
  <div class="price">${priceH(x)}</div>
  ${x.p?`<button class="btn" data-add="${i}">أضف إلى السلة</button>`:`<a class="btn ask" href="${askU(x)}" target="_blank" rel="noopener">اسأل عن السعر</a>`}</div></article>`;
 
@@ -599,13 +605,15 @@ const bestSellers = [
   "Moon Collection",
   "Ultra Male",
   "Assaf Arrogate Pink",
+  "Assaf Arrogate Pink Box",
   "Lattafa Fakhar Black",
   "Khamrah"
 ];
 
 const newCollections = [
   "Moon Collection",
-  "Ibrahim Al Qurashi Tobacco Collection"
+  "Ibrahim Al Qurashi Tobacco Collection",
+  "Assaf Arrogate Pink Box",
 ];
 
 
@@ -871,17 +879,19 @@ addEventListener("hashchange",route);
 function renderFeatured(){
 
   const bestSellers = [
-    "Moon Collection",
-    "Ultra Male",
-    "Assaf Arrogate Pink",
-    "Lattafa Fakhar Black",
-    "Khamrah"
-  ];
+  "Moon Collection",
+  "Ultra Male",
+  "Assaf Arrogate Pink",
+  "Assaf Arrogate Pink Box",
+  "Lattafa Fakhar Black",
+  "Khamrah"
+];
 
   const newCollections = [
-    "Moon Collection",
-    "Ibrahim Al Qurashi Tobacco Collection"
-  ];
+  "Moon Collection",
+  "Ibrahim Al Qurashi Tobacco Collection",
+  "Assaf Arrogate Pink Box"
+];
 
   const bestGrid = document.getElementById("best-grid");
   const collectionsGrid = document.getElementById("collections-grid");
