@@ -171,7 +171,7 @@ export default function YaraPage() {
               <div>شحن لجميع محافظات مصر</div>
             </div>
 
-            <a className="buy" href="/eishq/index.html#/p/">
+            <a className="buy" href="/eishq/index.html#/p/6">
               اطلب الآن
             </a>
 
