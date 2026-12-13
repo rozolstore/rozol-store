@@ -5,7 +5,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    const url = process.env.SUPABASE_URL
+    const url = process.env.SUPABASE_URL;
     const secret = process.env.SUPABASE_SECRET_KEY;
 
     if (!url || !secret) {
@@ -29,9 +29,12 @@ export async function POST(request: Request) {
       ) ||
       !Array.isArray(body.items) ||
       !Number.isInteger(body.subtotal) ||
+      !Number.isInteger(body.offerDiscount) ||
       !Number.isInteger(body.shipping) ||
       !Number.isInteger(body.total) ||
       body.subtotal < 0 ||
+      body.offerDiscount < 0 ||
+      body.offerDiscount > Math.round(body.subtotal * 0.10) ||
       body.shipping < 0 ||
       body.total < 0
     ) {
@@ -58,6 +61,7 @@ export async function POST(request: Request) {
         p_address: body.address,
         p_items: body.items,
         p_subtotal: body.subtotal,
+        p_offer_discount: body.offerDiscount,
         p_shipping: body.shipping,
         p_total: body.total
       }
