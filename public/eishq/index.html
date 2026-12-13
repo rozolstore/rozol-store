@@ -532,7 +532,15 @@ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(argu
   <div class="db">
    <div id="lines"></div>
    <div id="co" hidden>
-    <div class="tot"><span>المجموع</span><span id="sum"></span></div>
+    <<div class="tot">
+  <span>المجموع بعد خصم 10%</span>
+  <span id="sum"></span>
+</div>
+<div class="tot">
+  <span>وفرت من العرض</span>
+  <span id="offerDiscountRow">0 ج.م</span>
+</div>
+
     <p class="note" id="ship"></p>
     <form id="f">
      <input name="n" placeholder="الاسم بالكامل" required autocomplete="name">
@@ -745,12 +753,17 @@ $("#applyCoupon").addEventListener("click", async () => {
 });
 
 
+
 function draw(){
  try{localStorage.setItem("eq_cart",JSON.stringify(cart))}catch(e){}
 
  const ids=Object.keys(cart);
  const n=ids.reduce((a,i)=>a+cart[i],0);
  const sum=ids.reduce((a,i)=>a+cart[i]*P[i].p,0);
+
+ // خصم إضافي 10% على كل المنتجات
+ const offerDiscount=Math.round(sum*0.10);
+ const finalSum=sum-offerDiscount;
 
  const lowShipping=[
  "القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية",
@@ -763,21 +776,28 @@ function draw(){
 
  $("#cnt").textContent=n.toLocaleString("ar-EG");
 
- $("#lines").innerHTML=ids.length?ids.map(i=>
- `<div class="line-i">
+ $("#lines").innerHTML=ids.length?ids.map(i=>{
+   const itemTotal=P[i].p*cart[i];
+   const itemDiscount=Math.round(itemTotal*0.10);
+   return `<div class="line-i">
    <div><b>${P[i].n}</b>
-   <div class="meta">${fmt(P[i].p)}</div>
+   <div class="meta"><del>${fmt(P[i].p)}</del> <b>${fmt(P[i].p-Math.round(P[i].p*0.10))}</b></div>
    <div class="qty">
    <button data-q="${i}" data-d="-1" aria-label="أنقص">−</button>
    <span>${cart[i].toLocaleString("ar-EG")}</span>
    <button data-q="${i}" data-d="1" aria-label="زِد">+</button>
    </div></div>
-   <div><b>${fmt(P[i].p*cart[i])}</b><br>
+   <div><b>${fmt(itemTotal-itemDiscount)}</b><br>
    <button class="rm" data-rm="${i}">حذف</button></div>
- </div>`).join(""):'<p class="empty">السلة فارغة. اختر عطرك الأول من المجموعة.</p>';
+ </div>`;
+ }).join(""):'<p class="empty">السلة فارغة. اختر عطرك الأول من المجموعة.</p>';
 
  $("#co").hidden=!ids.length;
- $("#sum").textContent=fmt(sum);
+
+ $("#sum").textContent=fmt(finalSum);
+
+ const discountRow=document.getElementById("offerDiscountRow");
+ if(discountRow) discountRow.textContent=fmt(offerDiscount);
 
  $("#ship").textContent=sum===0
    ?"أضف عطرك إلى السلة لمعرفة الشحن."
@@ -785,6 +805,7 @@ function draw(){
      ?"الشحن مجاني لهذا الطلب."
      :"الشحن المتوقع: "+fmt(shipping)+". أضف "+fmt(FREE-sum)+" للحصول على شحن مجاني.";
 }
+
 const open=v=>document.body.classList.toggle("open",v);
 document.addEventListener("click",e=>{
  const t=e.target.closest("button")||e.target;
