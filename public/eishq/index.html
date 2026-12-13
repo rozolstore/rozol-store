@@ -56,6 +56,19 @@ header .cartbtn {
 .brand small{font-family:var(--sans);font-style:normal;font-size:1.05rem;color:#fff;opacity:.85}
 nav{display:flex;gap:26px;font-size:.95rem}
 nav a:hover{color:#fff}
+nav a.special-link{
+  background:var(--g);
+  color:var(--b);
+  padding:9px 15px;
+  border-radius:3px;
+  font-weight:700;
+  border:1px solid var(--g);
+  white-space:nowrap;
+}
+nav a.special-link:hover{
+  background:transparent;
+  color:var(--g);
+}
 .cartbtn{background:transparent;border:1px solid var(--g);color:var(--g);padding:5px 16px;border-radius:2px;cursor:pointer}
 .cartbtn:hover{background:var(--g);color:var(--d)}
 .hero{background:var(--b) var(--dia);color:var(--g);padding:88px 0 96px}
@@ -278,6 +291,37 @@ body.menu-open .side-menu { transform: translateX(0); }
   }
 }
 
+.special-offer{
+  background:var(--b);
+  color:var(--g);
+  text-align:center;
+  padding:65px 20px;
+  border-top:2px solid var(--g);
+  border-bottom:2px solid var(--g);
+}
+.special-offer h2{
+  color:var(--g);
+  font-size:2.4rem;
+  margin-bottom:15px;
+}
+.special-offer p{
+  color:#efe3cf;
+  font-size:1.1rem;
+  margin-bottom:25px;
+}
+.offer-timer{
+  display:inline-block;
+  border:1px solid var(--g);
+  padding:12px 25px;
+  margin:15px auto 25px;
+  font-size:1.2rem;
+}
+#offer-countdown{
+  font-weight:bold;
+  direction:ltr;
+  display:inline-block;
+  margin-right:8px;
+}
 
 </style>
 <script>
@@ -319,8 +363,14 @@ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(argu
   <span></span>
 </button>
 
-<nav><a href="#story">قصتنا</a><a href="#shop">العطور</a><a href="#why">لماذا عشق</a><a href="#faq">أسئلة شائعة</a></nav>
- <button class="cartbtn" id="openCart">السلة (<span id="cnt">٠</span>)</button>
+<nav>
+  <a href="#story">قصتنا</a>
+  <a href="#shop">العطور</a>
+  <a href="#why">لماذا عشق</a>
+  <a href="#faq">أسئلة شائعة</a>
+  <a href="#special-offer" class="special-link">عرض مخصوص ليك · 10% إضافي</a>
+</nav>
+<button class="cartbtn" id="openCart">السلة (<span id="cnt">٠</span>)</button>
 </div></header>
 
 <div class="menu-overlay" id="menuOverlay"></div>
@@ -409,6 +459,22 @@ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(argu
   <div><h3>تغليف يليق بك</h3><p>تغليف البوكس الاوريجينال</p></div>
  </div>
 </div></section>
+
+<section id="special-offer" class="special-offer">
+  <div class="wrap">
+    <h2>عرض مخصوص ليك</h2>
+    <p>هدية عشق ليك: خصم إضافي 10% على عطرك المفضل</p>
+
+    <div class="offer-timer">
+      العرض متاح لمدة:
+      <span id="offer-countdown">01:00:00</span>
+    </div>
+
+    <div id="special-products"></div>
+
+    <a href="#shop" class="cartbtn">اختار عطرك واطلب الآن</a>
+  </div>
+</section>
 
 <section id="faq"><div class="wrap" style="max-width:760px">
  <h2>أسئلة شائعة</h2><svg class="blade" viewBox="0 0 200 20"><use href="#bl"/></svg>
@@ -747,26 +813,36 @@ $("#f").onsubmit=async e=>{
  "دمياط","بورسعيد","الإسماعيلية","السويس"
  ];
 
- const shipping=sum>=FREE?0:
-   (lowShipping.includes(f.g.value)?100:120);
 
- const discount = appliedCoupon
+const shipping = sum >= FREE ? 0 :
+  (lowShipping.includes(f.g.value) ? 100 : 120);
+
+// خصم العرض الإضافي 10%
+const offerDiscount = Math.round(sum * 0.10);
+
+// خصم الكوبون بعد خصم العرض
+const discount = appliedCoupon
   ? Number(appliedCoupon.discount)
   : 0;
 
-const finalDiscount = Math.min(discount, sum);
+const finalDiscount = Math.min(
+  discount,
+  Math.max(0, sum - offerDiscount)
+);
 
-const total = sum - finalDiscount + shipping;
+const totalDiscount = offerDiscount + finalDiscount;
+const total = sum - totalDiscount + shipping;
+
 const orderItems = ids.map(i => ({
   name: P[i].n,
   quantity: cart[i],
   price: P[i].p
 }));
 
- ev("order",ids.map(i=>({i,q:cart[i]})),total);
+ev("order", ids.map(i => ({i, q: cart[i]})), total);
 
- const oid="EQ"+Date.now().toString(36).toUpperCase().slice(-6);
- 
+const oid = "EQ" + Date.now().toString(36).toUpperCase().slice(-6);
+
 try {
   const orderResponse = await fetch("/api/order", {
     method: "POST",
@@ -781,7 +857,9 @@ try {
       address: f.a.value.trim(),
       items: orderItems,
       subtotal: sum,
-      discount: finalDiscount,
+      offerDiscount: offerDiscount,
+      discount: totalDiscount,
+      couponDiscount: finalDiscount,
       couponCode: appliedCoupon ? appliedCoupon.code : null,
       shipping: shipping,
       total: total
@@ -815,8 +893,11 @@ try {
      address:f.a.value,
      items:ids.map(i=>P[i].n+" × "+cart[i]).join(" | "),
      subtotal:sum,
-     shipping:shipping,
-     total:total,
+offerDiscount:offerDiscount,
+couponDiscount:finalDiscount,
+discount:totalDiscount,
+shipping:shipping,
+total:total,
      page:location.href
     })
    });
@@ -949,6 +1030,30 @@ grid();draw();route();
   });
 </script>
 
+<script>
+(function(){
+  const timer = document.getElementById("offer-countdown");
+  if(!timer) return;
 
+  let end = Date.now() + 60 * 60 * 1000;
+
+  function updateTimer(){
+    let remaining = Math.max(0, end - Date.now());
+    let h = Math.floor(remaining / 3600000);
+    let m = Math.floor((remaining % 3600000) / 60000);
+    let s = Math.floor((remaining % 60000) / 1000);
+
+    timer.textContent =
+      String(h).padStart(2,"0") + ":" +
+      String(m).padStart(2,"0") + ":" +
+      String(s).padStart(2,"0");
+
+    if(remaining > 0) setTimeout(updateTimer,1000);
+    else timer.textContent = "انتهى العرض";
+  }
+
+  updateTimer();
+})();
+</script>
 </body>
 </html>
